@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shop Post</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f3ee;--card:#fff;--ink:#1c1b19;--line:#d9d5cc}
+@media (prefers-color-scheme:dark){:root{--bg:#161513;--card:#22201d;--ink:#eee9df;--line:#3b3833}}
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:var(--bg);color:var(--ink);font-family:Cairo,Tahoma,sans-serif}
+main{max-width:920px;margin:auto;display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:start}
+header{max-width:920px;margin:0 auto 16px}h1{margin:0;font-size:28px}p{margin:4px 0}
+form,section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+label{display:block;margin-bottom:10px;font-size:14px}
+input,select{display:block;width:100%;padding:10px;margin-top:4px;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:8px}
+input[type=color]{height:44px;padding:4px}
+canvas{width:100%;height:auto;border-radius:8px;display:block}
+button{width:100%;margin-top:12px;padding:12px;font:800 16px Cairo,sans-serif;background:var(--ink);color:var(--bg);border:0;border-radius:8px;cursor:pointer}
+</style>
+</head>
+<body>
+<header><h1>Shop Post</h1><p>Write your offer, save the image, and share it.</p></header>
+<main>
+<form id="f">
+<label>Shop name<input id="shop" dir="auto" value="Your Shop" maxlength="30"></label>
+<label>Offer<input id="offer" dir="auto" value="Year-End Sale" maxlength="50"></label>
+<label>Price<input id="price" dir="auto" value="$4.99" maxlength="20"></label>
+<label>Phone or address<input id="contact" dir="auto" value="(555) 010-0123" maxlength="40"></label>
+<label>Template<select id="style"><option value="a">Bold</option><option value="b">Frame</option><option value="c">Price circle</option></select></label>
+<label>Color<input id="color" type="color" value="#0f6b5c"></label>
+</form>
+<section>
+<canvas id="c" width="1080" height="1080" aria-label="Post preview"></canvas>
+<button id="save" type="button">Save image</button>
+<p id="msg" role="status"></p>
+</section>
+</main>
+<script>
+const $=i=>document.getElementById(i),ids=['shop','offer','price','contact','style','color'],c=$('c'),x=c.getContext('2d');
+function text(s,y,size,fill,max=920,weight=800){
+x.fillStyle=fill;x.textAlign='center';x.textBaseline='middle';x.direction=/[\u0600-\u06ff]/.test(s)?'rtl':'ltr';
+s=s.replace(/\+?\d[\d ,.-]*\d/g,m=>/[\u0600-\u06ff]/.test(s)?'\u2066'+m+'\u2069':m);
+do{x.font=weight+' '+size+'px Cairo,Tahoma,sans-serif';size-=2}while(x.measureText(s).width>max&&size>20);
+x.fillText(s,540,y);
+}
+function onColor(h){const n=parseInt(h.slice(1),16);return ((n>>16)*299+((n>>8)&255)*587+(n&255)*114)/1000>150?'#1c1b19':'#ffffff'}
+function draw(){
+const [shop,offer,price,contact,style,color]=ids.map(i=>$(i).value),on=onColor(color);
+if(style==='a'){
+x.fillStyle=color;x.fillRect(0,0,1080,1080);
+text(shop,150,64,on);text(offer,420,110,on);
+x.fillStyle=on;x.fillRect(190,580,700,190);text(price,675,100,color,640);
+text(contact,950,48,on,920,500);
+}else if(style==='b'){
+x.fillStyle='#fbf8f1';x.fillRect(0,0,1080,1080);
+x.strokeStyle=color;x.lineWidth=40;x.strokeRect(50,50,980,980);
+text(shop,220,70,color,860);text(offer,460,100,'#1c1b19',860);
+text(price,690,130,color,860);text(contact,900,48,'#1c1b19',860,500);
+}else{
+x.fillStyle='#fbf8f1';x.fillRect(0,0,1080,1080);
+x.fillStyle=color;x.fillRect(0,0,1080,260);text(shop,130,80,on);
+text(offer,390,90,'#1c1b19');
+x.fillStyle=color;x.beginPath();x.arc(540,690,220,0,7);x.fill();text(price,690,90,on,370);
+text(contact,1000,48,'#1c1b19',920,500);
+}
+}
+$('f').addEventListener('input',draw);
+$('f').addEventListener('submit',e=>e.preventDefault());
+draw();document.fonts.load('800 60px Cairo').then(draw,draw);
+$('save').onclick=()=>c.toBlob(b=>{
+const l=document.createElement('a');l.href=URL.createObjectURL(b);l.download='shop-post.png';l.click();
+setTimeout(()=>URL.revokeObjectURL(l.href),1000);$('msg').textContent='Saved.';
+},'image/png');
+</script>
+</body>
+</html>
